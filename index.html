@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成大單車節 NCKU BIKE FEST｜活動總覽與線上報名</title>
+  <!-- 引入 Google Identity Services (Google 登入 SDK) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- 引入 SheetJS 用於匯出真實 Excel (.xlsx) 檔案 -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <!-- 引入思源宋體與思源黑體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F6F4EF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE6;
+      --navy-primary: #1E3A5F;
+      --navy-dark: #132640;
+      --terracotta-accent: #C04A3A;
+      --text-main: #222222;
+      --text-secondary: #595650;
+      --text-muted: #858077;
+      --border-light: #E2DDD5;
+      --border-medium: #CFC8BC;
+      --success-green: #266338;
+      --font-serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', '新細明體', Georgia, serif;
+      --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.65;
+      letter-spacing: 0.02em;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { padding-bottom: 80px; }
+    .mono { font-family: var(--font-mono); letter-spacing: 0.04em; }
+
+    /* 頁首設計 */
+    header.site-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 28px 24px 26px;
+      position: relative;
+    }
+    header.site-header::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--navy-primary) 0%, var(--navy-primary) 75%, var(--terracotta-accent) 75%, var(--terracotta-accent) 100%);
+    }
+    .header-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--terracotta-accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .brand-eyebrow span.dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background-color: var(--navy-primary); display: inline-block;
+    }
+    .brand-title h1 {
+      font-family: var(--font-serif);
+      color: var(--navy-primary);
+      font-size: 2.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.25;
+    }
+    .brand-desc { margin-top: 6px; font-size: 0.92rem; color: var(--text-secondary); }
+    .header-right-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-medium);
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      color: var(--navy-primary);
+      font-weight: 700;
+    }
+    .admin-badge-pill {
+      background: var(--terracotta-accent);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    /* 按鈕系統 */
+    .btn {
+      font-family: var(--font-sans);
+      padding: 9px 18px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background-color: var(--navy-primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background-color: var(--navy-dark); transform: translateY(-1px); }
+    .btn-accent { background-color: var(--terracotta-accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn-outline { background-color: transparent; border: 1.5px solid var(--navy-primary); color: var(--navy-primary); }
+    .btn-outline:hover:not(:disabled) { background-color: var(--navy-primary); color: #fff; }
+    .btn-success { background-color: var(--success-green); color: #fff; }
+    .btn-warning { background-color: #946C00; color: #fff; }
+    .btn-sm { padding: 7px 14px; font-size: 0.84rem; }
+
+    /* 分類篩選列與檢視切換 */
+    .filter-bar {
+      max-width: 1140px;
+      margin: 28px auto 24px;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .category-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      font-family: var(--font-sans);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      color: var(--text-secondary);
+      padding: 7px 18px;
+      border-radius: 99px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover { border-color: var(--navy-primary); color: var(--navy-primary); }
+    .tab-btn.active { background: var(--navy-primary); border-color: var(--navy-primary); color: #fff; }
+    .filter-right-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .view-switcher {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-medium);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .view-switch-btn {
+      font-family: var(--font-sans);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .view-switch-btn.active { background: var(--navy-primary); color: #fff; }
+    .event-count-label { font-size: 0.84rem; color: var(--text-muted); font-weight: 500; }
+
+    /* 主容器與卡片 */
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
+    .empty-state-box {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--navy-primary);
+    }
+
+    /* Rundown 樣式 */
+    .rundown-wrapper { display: flex; flex-direction: column; gap: 32px; }
+    .rundown-day-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .rundown-day-header {
+      background: var(--navy-primary);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rundown-day-title { font-family: var(--font-serif); font-size: 1.22rem; font-weight: 700; }
+    .rundown-day-badge { font-size: 0.78rem; font-weight: 700; background: rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 99px; }
+    .rundown-row {
+      display: grid;
+      grid-template-columns: 165px 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .rundown-row:last-child { border-bottom: none; }
+    .rundown-time-col {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--terracotta-accent);
+      background: #FFF6F4;
+      border: 1px solid #F0D5D0;
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .rundown-meta-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .rundown-cat-tag { font-size: 0.74rem; font-weight: 700; color: var(--navy-primary); background: var(--bg-subtle); padding: 2px 8px; border-radius: 4px; }
+    .rundown-loc-text { font-size: 0.8rem; color: var(--text-secondary); }
+    .rundown-ev-title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 700; color: var(--navy-primary); }
+    .rundown-ses-name { font-size: 0.88rem; color: var(--text-secondary); margin-top: 2px; }
+    .rundown-action-col { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+
+    /* 活動卡片 */
+    .event-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px rgba(30, 58, 95, 0.05);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .event-card:hover { transform: translateY(-5px); box-shadow: 0 14px 28px rgba(30, 58, 95, 0.11); }
+    .card-media-wrapper { position: relative; width: 100%; height: 196px; background-color: var(--bg-subtle); overflow: hidden; }
+    .card-poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-poster-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1E3A5F 0%, #2F5687 100%);
+      color: #F6F4EF;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 24px; text-align: center; position: relative;
+    }
+    .placeholder-serif-title { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; }
+    .card-category-pill {
+      position: absolute; top: 12px; left: 12px;
+      background: rgba(255, 255, 255, 0.94); color: var(--navy-primary);
+      padding: 4px 11px; border-radius: 6px; font-size: 0.76rem; font-weight: 700;
+    }
+    .card-body { padding: 22px 22px 20px; flex: 1; display: flex; flex-direction: column; }
+    .card-meta-row { font-size: 0.78rem; color: var(--terracotta-accent); font-weight: 700; margin-bottom: 6px; }
+    .card-title { font-family: var(--font-serif); font-size: 1.28rem; font-weight: 700; color: var(--navy-primary); margin-bottom: 10px; }
+    .card-summary {
+      font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1;
+    }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag { font-size: 0.74rem; color: var(--text-secondary); background: var(--bg-subtle); padding: 3px 9px; border-radius: 4px; }
+    .card-footer { border-top: 1px solid var(--border-light); padding-top: 14px; display: flex; justify-content: space-between; align-items: center; }
+    .status-badge {
+      font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 5px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background-color: currentColor; }
+    .status-open { background: #E3F1E8; color: #1E5E34; }
+    .status-closed { background: #F8E5E3; color: #9E2E24; }
+    .status-upcoming { background: #FDF3D7; color: #946C00; }
+    .status-info { background: #ECEFF1; color: #455A64; }
+
+    /* 頁尾（已完全移除任何管理者點擊入口） */
+    .site-footer {
+      max-width: 1140px;
+      margin: 56px auto 0;
+      padding: 24px 20px 0;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* 彈窗與表單 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(19, 38, 64, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 28px 16px;
+    }
+    .modal-box {
+      background: var(--bg-surface);
+      max-width: 800px;
+      margin: 0 auto;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
+    }
+    .modal-header {
+      background: var(--navy-primary);
+      color: #fff;
+      padding: 16px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .modal-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+    .modal-content { padding: 28px 30px; }
+    .modal-serif-title { font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.75rem; font-weight: 700; margin-bottom: 12px; }
+    .detail-section { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--border-light); }
+    .section-heading {
+      font-family: var(--font-serif); color: var(--navy-primary); font-size: 1.12rem; font-weight: 700;
+      margin-bottom: 10px; padding-left: 12px; border-left: 3.5px solid var(--navy-primary);
+    }
+    .section-heading.warning-heading { color: var(--terracotta-accent); border-left-color: var(--terracotta-accent); }
+    .detail-text { white-space: pre-line; font-size: 0.95rem; line-height: 1.75; }
+    ul.styled-list { list-style: none; padding-left: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 8px; }
+    ul.styled-list li { position: relative; padding-left: 18px; font-size: 0.95rem; }
+    ul.styled-list li::before {
+      content: ""; position: absolute; left: 2px; top: 0.68em; width: 5px; height: 5px;
+      border-radius: 50%; background-color: var(--navy-primary);
+    }
+    .confirmed-badge {
+      display: inline-block; background: #E3F1E8; color: var(--success-green);
+      font-weight: 700; font-size: 0.88rem; padding: 6px 16px; border-radius: 99px; margin-bottom: 14px;
+    }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 12px; }
+    .gallery-grid img { width: 100%; height: 130px; object-fit: cover; border-radius: 8px; cursor: pointer; }
+    .reg-box { background: var(--bg-canvas); padding: 24px; border-radius: 10px; border: 1px solid var(--border-medium); }
+    .login-gate-box {
+      background: #FFFFFF;
+      border: 1.5px dashed var(--navy-primary);
+      border-radius: 10px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .session-list { display: flex; flex-direction: column; gap: 10px; }
+    .session-item {
+      border: 1.5px solid var(--border-medium); background: var(--bg-surface);
+      padding: 13px 16px; border-radius: 8px; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; cursor: pointer;
+    }
+    .session-item.selected { background: rgba(30, 58, 95, 0.06); border-color: var(--navy-primary); box-shadow: inset 0 0 0 1px var(--navy-primary); }
+    .session-item.full { opacity: 0.55; cursor: not-allowed; background: #EFECE6; }
+    .session-time-pill {
+      display: inline-block; margin-top: 5px; font-family: var(--font-mono); font-size: 0.82rem; font-weight: 700;
+      color: var(--navy-primary); background: rgba(30, 58, 95, 0.08); padding: 2px 9px; border-radius: 4px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-weight: 700; color: var(--navy-primary); margin-bottom: 6px; font-size: 0.92rem; }
+    .form-control {
+      width: 100%; padding: 10px 13px; border: 1px solid var(--border-medium);
+      border-radius: 6px; background: var(--bg-surface); font-size: 0.95rem; font-family: var(--font-sans);
+    }
+    .var-chip {
+      display: inline-block; background: #E8EEF5; color: var(--navy-primary); border: 1px solid #C2D1E3;
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; cursor: pointer;
+    }
+    .my-booking-card {
+      background: var(--bg-canvas); border: 1px solid var(--border-medium); border-left: 4px solid var(--navy-primary);
+      border-radius: 10px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .admin-panel {
+      display: none; background: var(--bg-surface); border: 1px solid var(--border-light);
+      border-radius: 12px; padding: 28px; margin-top: 24px;
+    }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 18px; background: #fff; }
+    .admin-table th, .admin-table td { border: 1px solid var(--border-light); padding: 12px; text-align: left; font-size: 0.9rem; }
+    .admin-table th { background: var(--navy-primary); color: #fff; }
+    .dynamic-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; background: #fff; padding: 8px; border-radius: 6px; border: 1px solid var(--border-light); }
+    .inline-alert { background: #F8E5E3; color: #9E2E24; padding: 10px 14px; border-radius: 6px; font-weight: 700; font-size: 0.9rem; margin-bottom: 14px; display: none; }
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: var(--navy-primary); color: #fff;
+      padding: 12px 24px; border-radius: 8px; font-weight: 700; z-index: 2000; display: none;
+    }
+    @media (max-width: 760px) {
+      .rundown-row { grid-template-columns: 1fr; }
+      .brand-title h1 { font-size: 1.55rem; }
+      .header-right-group { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <div class="brand-title">
+        <div class="brand-eyebrow">
+          <span>NCKU BIKE FEST</span>
+          <span class="dot"></span>
+          <span>成大單車節官方報名平台</span>
+        </div>
+        <h1>成大單車節｜活動總覽與線上報名</h1>
+        <p class="brand-desc">探索科系博覽、實作工作坊與主題講座，登入 Google 帳號即可預約參與。</p>
+      </div>
+      <div class="header-right-group">
+        <!-- Google 登入狀態與動態幹部按鈕區 -->
+        <div class="auth-bar" id="headerAuthBar">
+          <div id="g_id_signin_header"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+          <a href="https://sites.google.com/gs.ncku.edu.tw/ncku20thbikefest" class="btn btn-outline btn-sm">← 返回單車節官網</a>
+          <button class="btn btn-outline btn-sm" onclick="openMyRegModal()">查詢 / 取消我的報名</button>
+          <!-- 只有登入幹部白名單帳號後，JS 才會把這顆按鈕顯示出來 -->
+          <button class="btn btn-accent btn-sm" id="adminEntryBtn" style="display:none;" onclick="enterAdminPanel()">⚙️ 幹部管理後台</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="filter-bar" id="publicFilterBar">
+    <div class="category-tabs" id="categoryTabs">
+      <button class="tab-btn active" onclick="filterCategory('全部', this)">全部活動</button>
+      <button class="tab-btn" onclick="filterCategory('導覽體驗', this)">導覽體驗</button>
+      <button class="tab-btn" onclick="filterCategory('分享講座', this)">分享講座</button>
+      <button class="tab-btn" onclick="filterCategory('展演互動', this)">展演互動</button>
+      <button class="tab-btn" onclick="filterCategory('靜態展覽', this)">靜態展覽</button>
+    </div>
+    <div class="filter-right-tools">
+      <div class="view-switcher">
+        <button type="button" class="view-switch-btn active" id="btnViewCards" onclick="switchPublicViewMode('cards')">活動卡片</button>
+        <button type="button" class="view-switch-btn" id="btnViewRundown" onclick="switchPublicViewMode('rundown')">兩日流程表 Rundown</button>
+      </div>
+      <div class="event-count-label" id="eventCountLabel">載入活動清單中...</div>
+    </div>
+  </div>
+
+  <main class="container" id="publicView">
+    <div class="event-grid" id="eventGrid"></div>
+    <div class="rundown-wrapper" id="rundownView" style="display:none;"></div>
+  </main>
+
+  <!-- 幹部管理後台（僅授權幹部帳號驗證通過後載入資料） -->
+  <section class="container">
+    <div class="admin-panel" id="adminPanel">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:18px;">
+        <div>
+          <div style="font-size:0.78rem; color:var(--terracotta-accent); font-weight:700;">ADMINISTRATION CONSOLE</div>
+          <h2 style="font-family:var(--font-serif); color:var(--navy-primary); font-weight:700; margin-top:2px;">主辦單位活動與報名管理後台</h2>
+          <p style="font-size:0.86rem; color:var(--text-secondary); margin-top:4px;" id="adminWelcomeText">已透過 Google 幹部白名單身分驗證。</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openEventEditor()">＋ 新增活動</button>
+          <button class="btn btn-success" onclick="exportAllExcel()">匯出全部報名名單 (Excel)</button>
+          <button class="btn btn-outline" onclick="exitAdminPanel()">← 返回前台頁面</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>活動名稱</th>
+              <th>類型</th>
+              <th>報名期間</th>
+              <th>場次與報名狀況</th>
+              <th>行前通知信狀態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="adminEventTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 純文字頁尾（無任何後台隱藏觸發器） -->
+  <footer class="site-footer" id="siteFooter">
+    <div>國立成功大學單車節籌備團隊｜官方活動報名系統</div>
+    <div>NCKU BIKE FEST</div>
+  </footer>
+
+  <!-- 彈窗 1：活動詳情與報名表單 -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modalHeaderTitle">活動詳情與線上報名</span>
+        <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+      </div>
+      <div class="modal-content" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：參加者查詢與取消個人報名紀錄（需 Google 登入） -->
+  <div class="modal-overlay" id="myRegModal">
+    <div class="modal-box" style="max-width: 640px; margin-top: 48px;">
+      <div class="modal-header">
+        <span>查詢個人報名狀況 / 線上取消報名</span>
+        <button class="modal-close" onclick="closeModal('myRegModal')">&times;</button>
+      </div>
+      <div class="modal-content" id="myRegModalContent"></div>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：重複 Email / 電話登記確認 -->
+  <div class="modal-overlay" id="duplicateConfirmModal" style="z-index: 1200;">
+    <div class="modal-box" style="max-width: 480px; margin-top: 90px;">
+      <div class="modal-header" style="background: var(--terracotta-accent);">
+        <span>偵測到重複的聯絡資訊</span>
+        <button class="modal-close" onclick="cancelDuplicateConfirm()">&times;</button>
+      </div>
+      <div class="modal-content">
+        <p id="duplicateConfirmText" style="font-size: 0.96rem; line-height: 1.7; margin-bottom: 14px;"></p>
+        <div style="background: var(--bg-canvas); border: 1px solid var(--border-medium); border-radius: 8px; padding: 12px 14px; font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 20px;">
+          若您是家長或同行者，需使用同一組 Email 或電話為不同參加者代為報名，請點擊下方<strong>「確定仍要登記一個名額」</strong>。
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-outline" onclick="cancelDuplicateConfirm()">取消返回</button>
+          <button type="button" class="btn btn-accent" id="confirmDuplicateBtn" onclick="proceedDuplicateRegistration()">確定仍要登記一個名額</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 6：場次時間重疊確認 -->
+  <div class="modal-overlay" id="overlapConfirmModal" style="z-index: 1250;">
+    <div class="modal-box" style="max-width: 500px; margin-top: 90px;">
+      <div class="modal-header" style="background: #946C00;">
+        <span>活動場次時間重疊提醒</span>
+        <button class="modal-close" onclick="cancelOverlapConfirm()">&times;</button>
+      </div>
+      <div class="modal-content">
+        <p style="font-size: 0.96rem; margin-bottom: 10px;">系統偵測到您選擇的場次時間，與您先前已報名的以下活動時段重疊：</p>
+        <div id="overlapEventListBox" style="background: #FDF3D7; border: 1px solid #E5C97B; color: #5C4300; border-radius: 8px; padding: 12px 16px; font-size: 0.9rem; font-weight: 700; margin-bottom: 16px;"></div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="btn btn-outline" onclick="cancelOverlapConfirm()">取消返回</button>
+          <button type="button" class="btn btn-accent" id="confirmOverlapBtn" onclick="proceedOverlapRegistration()">確定仍要報名</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：後台新增/編輯活動表單 -->
+  <div class="modal-overlay" id="editorModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="editorTitle">新增 / 編輯活動</span>
+        <button class="modal-close" onclick="closeModal('editorModal')">&times;</button>
+      </div>
+      <div class="modal-content">
+        <form id="eventForm" onsubmit="saveEventData(event)">
+          <input type="hidden" id="editEventId">
+          <div class="inline-alert" id="editorErrorAlert"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label>活動名稱 *</label>
+              <input type="text" class="form-control" id="evTitle" required>
+            </div>
+            <div class="form-group">
+              <label>活動類型 *</label>
+              <select class="form-control" id="evCategory">
+                <option value="導覽體驗">導覽體驗</option>
+                <option value="分享講座">分享講座</option>
+                <option value="展演互動">展演互動</option>
+                <option value="靜態展覽">靜態展覽</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label>報名開始時間 (留空代表不限)</label>
+              <input type="datetime-local" class="form-control" id="evRegStart">
+            </div>
+            <div class="form-group">
+              <label>報名截止時間 (留空代表不限)</label>
+              <input type="datetime-local" class="form-control" id="evRegEnd">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>活動海報圖片網址 (僅支援 HTTPS 外部圖片)</label>
+            <input type="url" class="form-control" id="evPoster" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label>歷屆活動紀錄照片網址 (多張請用逗號「,」分隔)</label>
+            <textarea class="form-control" id="evGallery" rows="2"></textarea>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="form-group">
+              <label>活動地點</label>
+              <input type="text" class="form-control" id="evLocation">
+            </div>
+            <div class="form-group">
+              <label>活動標籤 (用空格分隔)</label>
+              <input type="text" class="form-control" id="evTags">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>活動摘要</label>
+            <textarea class="form-control" id="evSummary" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label>活動內容說明</label>
+            <textarea class="form-control" id="evIntro" rows="4"></textarea>
+          </div>
+          <div class="form-group">
+            <label>注意事項 (無則留空)</label>
+            <textarea class="form-control" id="evNotice" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label>是否開放線上報名？</label>
+            <select class="form-control" id="evNeedReg" onchange="toggleSessionSectionVisibility()">
+              <option value="true">需要線上報名 (顯示場次與報名表)</option>
+              <option value="false">免報名 / 自由入場 (僅展示活動資訊)</option>
+            </select>
+          </div>
+          <div class="form-group" id="sessionEditorWrapper" style="background:var(--bg-canvas); padding:14px; border-radius:8px; border:1px solid var(--border-light);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <label style="margin:0;">場次、時段與人數上限設定 *</label>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addSessionRow()">＋ 新增場次</button>
+            </div>
+            <div id="sessionContainer"></div>
+          </div>
+          <div class="form-group" id="fieldEditorWrapper" style="background:var(--bg-canvas); padding:14px; border-radius:8px; border:1px solid var(--border-light);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <label style="margin:0;">報名收集資料欄位 (預設已有：姓名、Email、行動電話)</label>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addFieldRow()">＋ 新增自訂欄位</button>
+            </div>
+            <div id="fieldContainer"></div>
+          </div>
+          <div class="form-group" id="preMailEditorWrapper" style="background:#FDFBF7; padding:16px; border-radius:8px; border:1px solid #D8CFC2;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <label style="margin:0; font-size:0.98rem;">行前通知信設定</label>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label style="font-size:0.86rem;">是否寄發行前通知信？</label>
+              <select class="form-control" id="evPreMailEnabled" onchange="togglePreMailFields()">
+                <option value="false">不寄發</option>
+                <option value="true">需要寄發行前通知信</option>
+              </select>
+            </div>
+            <div id="preMailDetailFields" style="display:none; border-top:1px dashed var(--border-medium); padding-top:12px; margin-top:8px;">
+              <div class="form-group" style="margin-bottom:12px;">
+                <label style="font-size:0.86rem;">行前信主旨</label>
+                <input type="text" class="form-control" id="evPreMailSubject">
+              </div>
+              <div class="form-group" style="margin-bottom:12px;">
+                <label style="font-size:0.86rem;">行前信內文文案 *</label>
+                <div style="margin-bottom:6px;">
+                  <span class="var-chip" onclick="insertPreMailVar('{姓名}')">{姓名}</span>
+                  <span class="var-chip" onclick="insertPreMailVar('{場次}')">{場次}</span>
+                  <span class="var-chip" onclick="insertPreMailVar('{時間}')">{時間}</span>
+                  <span class="var-chip" onclick="insertPreMailVar('{地點}')">{地點}</span>
+                  <span class="var-chip" onclick="insertPreMailVar('{活動名稱}')">{活動名稱}</span>
+                </div>
+                <textarea class="form-control" id="evPreMailBody" rows="5"></textarea>
+              </div>
+              <div class="form-group" style="margin-bottom:12px;">
+                <label style="font-size:0.86rem;">附上圖片網址 (選填)</label>
+                <textarea class="form-control" id="evPreMailImages" rows="2"></textarea>
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label style="font-size:0.86rem;">發信方式</label>
+                  <select class="form-control" id="evPreMailMode" onchange="togglePreMailScheduleInput()">
+                    <option value="schedule">預約日期時間自動排程發信</option>
+                    <option value="manual">僅手動於後台列表點擊發信</option>
+                  </select>
+                </div>
+                <div class="form-group" id="preMailScheduleBox" style="margin-bottom:0;">
+                  <label style="font-size:0.86rem;">預約發信日期時間 *</label>
+                  <input type="datetime-local" class="form-control" id="evPreMailSendTime">
+                </div>
+              </div>
+              <div id="preMailSentStatusBanner" style="display:none; margin-top:12px; padding:10px 12px; background:#E3F1E8; color:#1E5E34; border-radius:6px; font-size:0.84rem; font-weight:700;"></div>
+            </div>
+          </div>
+          <div style="text-align:right; margin-top:20px; display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal('editorModal')">取消</button>
+            <button type="submit" id="saveEventBtn" class="btn btn-accent">儲存活動設定</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認刪除與寄信視窗 -->
+  <div class="modal-overlay" id="confirmDeleteModal">
+    <div class="modal-box" style="max-width: 400px; margin-top: 100px;">
+      <div class="modal-header"><span>確認刪除活動</span><button class="modal-close" onclick="closeModal('confirmDeleteModal')">&times;</button></div>
+      <div class="modal-content">
+        <p style="font-weight:700; margin-bottom:18px;">確定要刪除此活動嗎？刪除後將無法復原。</p>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('confirmDeleteModal')">取消</button>
+          <button type="button" class="btn btn-accent" id="confirmDeleteBtn">確認刪除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmDeleteSessionModal" style="z-index: 1200;">
+    <div class="modal-box" style="max-width: 420px; margin-top: 100px;">
+      <div class="modal-header" style="background: var(--terracotta-accent);"><span>確認移除場次</span><button class="modal-close" onclick="closeModal('confirmDeleteSessionModal')">&times;</button></div>
+      <div class="modal-content">
+        <p id="confirmDeleteSessionText" style="font-weight:700; margin-bottom:18px;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('confirmDeleteSessionModal')">取消保留</button>
+          <button type="button" class="btn btn-accent" id="confirmDeleteSessionBtn">確定移除此場次</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmPreMailModal" style="z-index: 1150;">
+    <div class="modal-box" style="max-width: 460px; margin-top: 100px;">
+      <div class="modal-header" style="background: #946C00;"><span>確認寄發行前通知信</span><button class="modal-close" onclick="closeModal('confirmPreMailModal')">&times;</button></div>
+      <div class="modal-content">
+        <p id="confirmPreMailText" style="font-size:0.95rem; line-height:1.7; margin-bottom:16px;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('confirmPreMailModal')">取消</button>
+          <button type="button" class="btn btn-warning" id="confirmPreMailBtn">確定立即排入寄信</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    // ==========================================
+    // 【重要設定區】串接 GAS 網址與 Google OAuth Client ID
+    // ==========================================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxJ96LidGWVR2ZQhXp6DBvWVHOqRlXD9EthVJNvRA8IaxrYYa8COTlWqDsKGaURbkRgqw/exec";
+    const GOOGLE_CLIENT_ID = "請貼上你的_CLIENT_ID.apps.googleusercontent.com";
+
+    let events = [];
+    let sessionCounts = {};
+    let adminRegistrations = [];
+    let currentCategory = '全部';
+    let publicViewMode = 'cards';
+    let isAdminPanelOpen = false;
+
+    // Google 登入使用者狀態
+    let currentUser = {
+      idToken: "",
+      email: "",
+      name: "",
+      isAdmin: false
+    };
+
+    let currentDetailEventId = null;
+    let selectedSessionId = null;
+    let pendingDuplicateReg = null;
+    let pendingOverlapReg = null;
+    let confirmedDuplicateFlag = false;
+
+    // ==========================================
+    // Google Identity Services 初始化與回呼處理
+    // ==========================================
+    window.onload = function() {
+      initGoogleAuth();
+      initApp();
+    };
+
+    function initGoogleAuth() {
+      if (typeof google === 'undefined' || !google.accounts || !google.accounts.id) {
+        setTimeout(initGoogleAuth, 300);
+        return;
+      }
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse,
+        auto_select: false
+      });
+      renderHeaderAuthUI();
+    }
+
+    function renderHeaderAuthUI() {
+      const bar = document.getElementById('headerAuthBar');
+      const adminBtn = document.getElementById('adminEntryBtn');
+      if (currentUser.idToken) {
+        bar.innerHTML = `
+          <div class="user-pill">
+            <span>👤 ${escapeHTML(currentUser.email)}</span>
+            ${currentUser.isAdmin ? '<span class="admin-badge-pill">授權幹部</span>' : ''}
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="signOutGoogle()">登出</button>
+        `;
+        // 只有後端驗證通過為授權幹部帳號時，才顯示管理後台按鈕
+        adminBtn.style.display = currentUser.isAdmin ? 'inline-flex' : 'none';
+      } else {
+        bar.innerHTML = `<div id="g_id_signin_header"></div>`;
+        adminBtn.style.display = 'none';
+        if (typeof google !== 'undefined' && google.accounts) {
+          google.accounts.id.renderButton(
+            document.getElementById('g_id_signin_header'),
+            { theme: 'outline', size: 'medium', text: 'signin_with', shape: 'pill' }
+          );
+        }
+      }
+    }
+
+    async function handleGoogleCredentialResponse(response) {
+      const idToken = response.credential;
+      if (!idToken) return;
+      showToast("正在驗證 Google 帳號權限...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'checkAuthRole', idToken: idToken })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          currentUser = {
+            idToken: idToken,
+            email: data.email,
+            name: data.name || "",
+            isAdmin: data.isAdmin === true
+          };
+          renderHeaderAuthUI();
+          showToast(`歡迎登入，${currentUser.email}`);
+
+          // 若使用者原本正在瀏覽活動詳情或查詢視窗，登入後自動重繪解鎖表單並代入信箱
+          if (document.getElementById('detailModal').style.display === 'block' && currentDetailEventId) {
+            openEventDetail(currentDetailEventId);
+          }
+          if (document.getElementById('myRegModal').style.display === 'block') {
+            openMyRegModal();
+          }
+        } else {
+          showToast("Google 帳號驗證失敗，請重試。");
+        }
+      } catch (err) {
+        showToast("連線驗證異常，請檢查網路狀態。");
+      }
+    }
+
+    function signOutGoogle() {
+      if (typeof google !== 'undefined' && google.accounts) {
+        google.accounts.id.disableAutoSelect();
+      }
+      currentUser = { idToken: "", email: "", name: "", isAdmin: false };
+      if (isAdminPanelOpen) {
+        exitAdminPanel();
+      }
+      renderHeaderAuthUI();
+      if (document.getElementById('detailModal').style.display === 'block' && currentDetailEventId) {
+        openEventDetail(currentDetailEventId);
+      }
+      if (document.getElementById('myRegModal').style.display === 'block') {
+        closeModal('myRegModal');
+      }
+      showToast("已登出 Google 帳號。");
+    }
+
+    // 在彈窗內渲染登入按鈕
+    function renderModalGoogleButton(containerId) {
+      setTimeout(() => {
+        const el = document.getElementById(containerId);
+        if (el && typeof google !== 'undefined' && google.accounts) {
+          google.accounts.id.renderButton(el, {
+            theme: 'filled_blue',
+            size: 'large',
+            text: 'signin_with',
+            shape: 'rectangular'
+          });
+        }
+      }, 50);
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function sanitizeImageUrl(url) {
+      if (!url) return '';
+      const trimmed = String(url).trim();
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol !== 'https:') return '';
+        const host = parsed.hostname.toLowerCase();
+        if (
+          host === 'localhost' || host.startsWith('127.') || host === '0.0.0.0' ||
+          host.startsWith('10.') || host.startsWith('192.168.') || host.startsWith('169.254.') ||
+          /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(host)
+        ) return '';
+        return escapeHTML(parsed.href);
+      } catch (e) { return ''; }
+    }
+
+    function openSafeGalleryImage(imgEl) {
+      const rawUrl = imgEl ? imgEl.getAttribute('data-url') : '';
+      if (!rawUrl) return;
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === 'https:') window.open(parsed.href, '_blank', 'noopener,noreferrer');
+      } catch (e) {}
+    }
+
+    function formatSessionTimeRange(startStr, endStr) {
+      if (!startStr) return '';
+      const days = ['日', '一', '二', '三', '四', '五', '六'];
+      const pad = n => String(n).padStart(2, '0');
+      const s = new Date(startStr);
+      if (isNaN(s.getTime())) return '';
+      const sDate = `${pad(s.getMonth() + 1)}/${pad(s.getDate())} (${days[s.getDay()]})`;
+      const sTime = `${pad(s.getHours())}:${pad(s.getMinutes())}`;
+      if (!endStr) return `${sDate} ${sTime}`;
+      const e = new Date(endStr);
+      if (isNaN(e.getTime())) return `${sDate} ${sTime}`;
+      const eDate = `${pad(e.getMonth() + 1)}/${pad(e.getDate())} (${days[e.getDay()]})`;
+      const eTime = `${pad(e.getHours())}:${pad(e.getMinutes())}`;
+      if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth() && s.getDate() === e.getDate()) {
+        return `${sDate} ${sTime} – ${eTime}`;
+      }
+      return `${sDate} ${sTime} – ${eDate} ${eTime}`;
+    }
+
+    function formatStructuredText(text, isWarning = false) {
+      if (!text) return '';
+      const lines = text.split('\n');
+      let html = '';
+      let inList = false;
+      const listClass = isWarning ? 'styled-list warning-list' : 'styled-list';
+      lines.forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('•')) {
+          if (!inList) { html += `<ul class="${listClass}">`; inList = true; }
+          html += `<li>${escapeHTML(trimmed.replace(/^•\s*/, ''))}</li>`;
+        } else {
+          if (inList) { html += '</ul>'; inList = false; }
+          if (trimmed === '') html += '<div style="height:8px;"></div>';
+          else html += `<p class="detail-text" style="margin-bottom:4px;">${escapeHTML(line)}</p>`;
+        }
+      });
+      if (inList) html += '</ul>';
+      return html;
+    }
+
+    async function initApp() {
+      renderPublicEvents();
+      if (GAS_WEB_APP_URL) {
+        try {
+          const res = await fetch(GAS_WEB_APP_URL);
+          const data = await res.json();
+          if (Array.isArray(data.events)) events = data.events;
+          if (data.sessionCounts) sessionCounts = data.sessionCounts;
+          renderPublicEvents();
+        } catch (e) { console.log("雲端連線異常", e); }
+      }
+    }
+
+    function getRegStatus(ev) {
+      if (!ev.needReg) return { code: 'info', text: '免報名・自由入場' };
+      const now = new Date();
+      if (ev.regStart && now < new Date(ev.regStart)) return { code: 'upcoming', text: '尚未開放報名' };
+      if (ev.regEnd && now > new Date(ev.regEnd)) return { code: 'closed', text: '報名已截止' };
+      const sessions = ev.sessions || [];
+      const totalCap = sessions.reduce((sum, s) => sum + Number(s.capacity), 0);
+      const totalReg = sessions.reduce((sum, s) => sum + (sessionCounts[s.id] || 0), 0);
+      if (totalCap > 0 && totalReg >= totalCap) return { code: 'closed', text: '名額已額滿' };
+      return { code: 'open', text: '開放報名中' };
+    }
+
+    function switchPublicViewMode(mode) {
+      publicViewMode = mode;
+      document.getElementById('btnViewCards').classList.toggle('active', mode === 'cards');
+      document.getElementById('btnViewRundown').classList.toggle('active', mode === 'rundown');
+      document.getElementById('eventGrid').style.display = (mode === 'cards') ? 'grid' : 'none';
+      document.getElementById('rundownView').style.display = (mode === 'rundown') ? 'flex' : 'none';
+      renderPublicEvents();
+    }
+
+    function renderPublicEvents() {
+      const grid = document.getElementById('eventGrid');
+      const rundownView = document.getElementById('rundownView');
+      const countLabel = document.getElementById('eventCountLabel');
+      const filtered = currentCategory === '全部' ? events : events.filter(e => e.category === currentCategory);
+
+      if (publicViewMode === 'rundown') {
+        renderRundownView(filtered, rundownView, countLabel);
+        return;
+      }
+      countLabel.innerText = `共 ${filtered.length} 項活動`;
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state-box"><h3>目前尚無開放中的活動</h3></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(ev => {
+        const status = getRegStatus(ev);
+        const safeTitle = escapeHTML(ev.title);
+        const shortTitle = escapeHTML(ev.title.split('｜')[0].split('（')[0]);
+        const safePosterUrl = sanitizeImageUrl(ev.poster);
+        const placeholderBlock = `<div class="card-poster-placeholder"><div class="placeholder-serif-title">${shortTitle}</div></div>`;
+        const posterHtml = safePosterUrl ? `<img src="${safePosterUrl}" class="card-poster" alt="${safeTitle}" onerror="this.outerHTML=\`${placeholderBlock.replace(/"/g, '&quot;')}\`">` : placeholderBlock;
+        const tagsHtml = ev.tags ? ev.tags.split(' ').filter(Boolean).slice(0, 4).map(t => `<span class="tag">${escapeHTML(t)}</span>`).join('') : '';
+        return `
+          <article class="event-card">
+            <div class="card-media-wrapper">
+              ${posterHtml}
+              <span class="card-category-pill">${escapeHTML(ev.category)}</span>
+            </div>
+            <div class="card-body">
+              <div class="card-meta-row">${ev.location ? `📍 ${escapeHTML(ev.location)}` : '國立成功大學校區'}</div>
+              <h3 class="card-title">${safeTitle}</h3>
+              <p class="card-summary">${escapeHTML(ev.summary || ev.intro || '')}</p>
+              ${tagsHtml ? `<div class="card-tags">${tagsHtml}</div>` : ''}
+              <div class="card-footer">
+                <span class="status-badge status-${status.code}">${status.text}</span>
+                <button class="btn btn-primary btn-sm" onclick="openEventDetail('${escapeHTML(ev.id)}')">
+                  ${ev.needReg ? '查看詳情與報名 &rarr;' : '查看活動詳情 &rarr;'}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderRundownView(filteredEvents, containerEl, countLabelEl) {
+      const days = ['日', '一', '二', '三', '四', '五', '六'];
+      const pad = n => String(n).padStart(2, '0');
+      const items = [];
+      filteredEvents.forEach(ev => {
+        const sessions = Array.isArray(ev.sessions) ? ev.sessions : [];
+        let hasTimedSession = false;
+        sessions.forEach(ses => {
+          if (ses.startTime) {
+            const sDateObj = new Date(ses.startTime);
+            if (!isNaN(sDateObj.getTime())) {
+              hasTimedSession = true;
+              const dateKey = `${sDateObj.getFullYear()}-${pad(sDateObj.getMonth() + 1)}-${pad(sDateObj.getDate())}`;
+              const dateHeading = `${sDateObj.getFullYear()} 年 ${sDateObj.getMonth() + 1} 月 ${sDateObj.getDate()} 日（週${days[sDateObj.getDay()]}）`;
+              const sTime = `${pad(sDateObj.getHours())}:${pad(sDateObj.getMinutes())}`;
+              let timeOnlyRange = sTime;
+              if (ses.endTime) {
+                const eDateObj = new Date(ses.endTime);
+                if (!isNaN(eDateObj.getTime())) timeOnlyRange = `${sTime} – ${pad(eDateObj.getHours())}:${pad(eDateObj.getMinutes())}`;
+              }
+              const cnt = sessionCounts[ses.id] || 0;
+              const cap = Number(ses.capacity) || 0;
+              items.push({ dateKey, dateHeading, sortTs: sDateObj.getTime(), timeText: timeOnlyRange, event: ev, session: ses, left: Math.max(0, cap - cnt), cap });
+            }
+          }
+        });
+        if (!hasTimedSession) {
+          items.push({ dateKey: '9999-99-99', dateHeading: '全時段開放 / 自由入場專案', sortTs: Number.MAX_SAFE_INTEGER, timeText: '09:00 – 17:00', event: ev, session: null, left: null, cap: null });
+        }
+      });
+      countLabelEl.innerText = `共 ${items.length} 個場次時段`;
+      if (items.length === 0) {
+        containerEl.innerHTML = `<div class="empty-state-box"><h3>目前尚無此類別的場次流程</h3></div>`;
+        return;
+      }
+      items.sort((a, b) => a.sortTs - b.sortTs);
+      const dayGroups = [];
+      const dayMap = {};
+      items.forEach(item => {
+        if (!dayMap[item.dateKey]) {
+          dayMap[item.dateKey] = { dateKey: item.dateKey, dateHeading: item.dateHeading, list: [] };
+          dayGroups.push(dayMap[item.dateKey]);
+        }
+        dayMap[item.dateKey].list.push(item);
+      });
+      containerEl.innerHTML = dayGroups.map((group, idx) => {
+        const dayBadgeText = group.dateKey === '9999-99-99' ? 'OPEN ALL DAY' : `DAY ${idx + 1}・共 ${group.list.length} 場`;
+        const rowsHtml = group.list.map(item => {
+          const ev = item.event;
+          const status = getRegStatus(ev);
+          let badgeHtml = !ev.needReg ? `<span class="status-badge status-info">免報名</span>` :
+            (item.session && item.cap > 0 ? (item.left === 0 ? `<span class="status-badge status-closed">已額滿</span>` : `<span class="status-badge status-open">剩餘 ${item.left}/${item.cap}</span>`) : `<span class="status-badge status-${status.code}">${status.text}</span>`);
+          return `
+            <div class="rundown-row">
+              <div class="rundown-time-col">${escapeHTML(item.timeText)}</div>
+              <div class="rundown-info-col">
+                <div class="rundown-meta-line"><span class="rundown-cat-tag">${escapeHTML(ev.category)}</span></div>
+                <div class="rundown-ev-title">${escapeHTML(ev.title)}</div>
+                ${item.session ? `<div class="rundown-ses-name">場次：${escapeHTML(item.session.name)}</div>` : ''}
+              </div>
+              <div class="rundown-action-col">
+                ${badgeHtml}
+                <button class="btn btn-primary btn-sm" onclick="openEventDetail('${escapeHTML(ev.id)}')">查看 / 報名 &rarr;</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `<section class="rundown-day-section"><div class="rundown-day-header"><h2 class="rundown-day-title">${escapeHTML(group.dateHeading)}</h2><span class="rundown-day-badge">${dayBadgeText}</span></div><div class="rundown-list">${rowsHtml}</div></section>`;
+      }).join('');
+    }
+
+    function filterCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPublicEvents();
+    }
+
+    // ==========================================
+    // 活動詳情與報名表單（強制 Google 登入 + 自動代入可修改 Email）
+    // ==========================================
+    function openEventDetail(eventId) {
+      const ev = events.find(e => e.id === eventId);
+      if (!ev) return;
+      currentDetailEventId = eventId;
+      selectedSessionId = null;
+      const status = getRegStatus(ev);
+      const safePosterUrl = sanitizeImageUrl(ev.poster);
+      document.getElementById('modalHeaderTitle').innerText = `${ev.category}｜活動詳情與報名`;
+
+      let html = `<h2 class="modal-serif-title">${escapeHTML(ev.title)}</h2>`;
+      if (safePosterUrl) html += `<img src="${safePosterUrl}" style="width:100%; max-height:360px; object-fit:cover; border-radius:8px; margin-bottom:22px;">`;
+      if (ev.location) html += `<div class="detail-section"><div class="section-heading">活動地點</div><p class="detail-text">${escapeHTML(ev.location)}</p></div>`;
+      if (ev.summary) html += `<div class="detail-section"><div class="section-heading">活動亮點摘要</div><p class="detail-text">${escapeHTML(ev.summary)}</p></div>`;
+      if (ev.intro) html += `<div class="detail-section"><div class="section-heading">活動詳細說明</div>${formatStructuredText(ev.intro, false)}</div>`;
+      if (ev.notice) html += `<div class="detail-section" style="background:#FFF8F6; padding:16px 18px; border-radius:8px; border:1px solid #EBC3BD;"><div class="section-heading warning-heading">報名與參與注意事項</div>${formatStructuredText(ev.notice, true)}</div>`;
+
+      if (ev.needReg) {
+        html += `<div class="reg-box"><div class="section-heading" style="margin-bottom:16px;">選擇場次與填寫報名資料</div>`;
+        if (status.code !== 'open') {
+          html += `<div style="padding:16px; background:#F8E5E3; color:#9E2E24; border-radius:6px; font-weight:700; text-align:center;">目前狀態：${status.text}，無法進行線上報名。</div>`;
+        } else if (!currentUser.idToken) {
+          // 未登入狀態：要求先登入 Google 帳號才能報名
+          html += `
+            <div class="login-gate-box">
+              <h3 style="font-family:var(--font-serif); color:var(--navy-primary); margin-bottom:8px;">請先登入 Google 帳號以進行報名</h3>
+              <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:18px;">
+                為確保報名紀錄可正常查詢與管理，請先使用您的 Google 帳號登入（登入後將自動為您帶入電子郵件）。
+              </p>
+              <div id="g_id_signin_detail" style="display:inline-block;"></div>
+            </div>
+          `;
+        } else {
+          // 已登入狀態：顯示場次與表單，並自動代入登入者 Email（保留可編輯）
+          html += `<div class="form-group"><label>1. 請選擇欲參加的場次 *</label><div class="session-list">`;
+          (ev.sessions || []).forEach(ses => {
+            const count = sessionCounts[ses.id] || 0;
+            const left = Math.max(0, ses.capacity - count);
+            const isFull = left === 0;
+            const timeLabel = formatSessionTimeRange(ses.startTime, ses.endTime);
+            const safeSesId = escapeHTML(ses.id);
+            html += `
+              <div class="session-item ${isFull ? 'full' : ''}" id="ses_box_${safeSesId}" onclick="${isFull ? '' : `selectSession('${safeSesId}')`}">
+                <div>
+                  <div style="font-weight:700;">${escapeHTML(ses.name)}</div>
+                  ${timeLabel ? `<div class="session-time-pill">${escapeHTML(timeLabel)}</div>` : ''}
+                </div>
+                <div class="mono" style="font-size:0.84rem; font-weight:700; color:${isFull ? '#9E2E24' : '#1E5E34'};">
+                  ${isFull ? '已額滿 (0)' : `剩餘名額：${left} / ${Number(ses.capacity)}`}
+                </div>
+              </div>
+            `;
+          });
+          html += `</div></div>`;
+
+          html += `
+            <form onsubmit="submitRegistration(event, '${escapeHTML(ev.id)}')">
+              <div class="inline-alert" id="regErrorAlert"></div>
+              <div class="form-group">
+                <label>2. 參加者姓名 *</label>
+                <input type="text" class="form-control" id="regName" required value="${escapeHTML(currentUser.name)}" placeholder="請輸入真實姓名（現場報到核對用）">
+              </div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="form-group">
+                  <label>3. 電子郵件 (Email) * <span style="font-weight:400; font-size:0.78rem; color:var(--text-secondary);">（已自動代入，可修改）</span></label>
+                  <input type="email" class="form-control" id="regEmail" required value="${escapeHTML(currentUser.email)}">
+                </div>
+                <div class="form-group">
+                  <label>4. 行動電話 *</label>
+                  <input type="tel" class="form-control" id="regPhone" required placeholder="0912345678">
+                </div>
+              </div>
+          `;
+          if (ev.customFields && ev.customFields.length > 0) {
+            ev.customFields.forEach((f, idx) => {
+              const reqAttr = f.required ? 'required' : '';
+              const reqStar = f.required ? '*' : '';
+              const safeLabel = escapeHTML(f.label);
+              html += `<div class="form-group"><label>${idx + 5}. ${safeLabel} ${reqStar}</label>`;
+              if (f.type === 'select') {
+                const opts = (f.options || '').split(',').map(o => o.trim()).filter(Boolean);
+                html += `<select class="form-control custom-field-input" data-label="${safeLabel}" ${reqAttr}><option value="">請選擇...</option>${opts.map(o => `<option value="${escapeHTML(o)}">${escapeHTML(o)}</option>`).join('')}</select>`;
+              } else if (f.type === 'radio') {
+                const opts = (f.options || '').split(',').map(o => o.trim()).filter(Boolean);
+                html += `<div style="display:flex; flex-wrap:wrap; gap:12px;">${opts.map(o => `<label style="font-weight:400;"><input type="radio" name="cf_${idx}" class="custom-field-radio" data-label="${safeLabel}" value="${escapeHTML(o)}" ${reqAttr}> ${escapeHTML(o)}</label>`).join('')}</div>`;
+              } else if (f.type === 'checkbox') {
+                const opts = (f.options || '').split(',').map(o => o.trim()).filter(Boolean);
+                html += `<div style="display:flex; flex-wrap:wrap; gap:12px;">${opts.map(o => `<label style="font-weight:400;"><input type="checkbox" class="custom-field-check" data-label="${safeLabel}" value="${escapeHTML(o)}"> ${escapeHTML(o)}</label>`).join('')}</div>`;
+              } else {
+                html += `<input type="text" class="form-control custom-field-input" data-label="${safeLabel}" ${reqAttr}>`;
+              }
+              html += `</div>`;
+            });
+          }
+          html += `
+              <button type="submit" id="regSubmitBtn" class="btn btn-accent" style="width:100%; justify-content:center; font-size:1rem; padding:13px;">
+                確認送出報名資料
+              </button>
+            </form>
+          `;
+        }
+        html += `</div>`;
+      }
+      document.getElementById('detailModalBody').innerHTML = html;
+      document.getElementById('detailModal').style.display = 'block';
+      if (ev.needReg && status.code === 'open' && !currentUser.idToken) {
+        renderModalGoogleButton('g_id_signin_detail');
+      }
+    }
+
+    function selectSession(sesId) {
+      selectedSessionId = sesId;
+      document.querySelectorAll('.session-item').forEach(el => el.classList.remove('selected'));
+      const box = document.getElementById('ses_box_' + sesId);
+      if (box) box.classList.add('selected');
+    }
+
+    async function submitRegistration(e, eventId) {
+      e.preventDefault();
+      const errBox = document.getElementById('regErrorAlert');
+      const submitBtn = document.getElementById('regSubmitBtn');
+      const ev = events.find(x => x.id === eventId);
+      if (!selectedSessionId) {
+        errBox.innerText = "請先點選一個欲參加的場次。";
+        errBox.style.display = 'block';
+        return;
+      }
+      const ses = ev.sessions.find(s => s.id === selectedSessionId);
+      const extraData = {};
+      document.querySelectorAll('.custom-field-input').forEach(el => { extraData[el.dataset.label] = el.value; });
+      document.querySelectorAll('.custom-field-radio:checked').forEach(el => { extraData[el.dataset.label] = el.value; });
+      const checkGroups = {};
+      document.querySelectorAll('.custom-field-check:checked').forEach(el => {
+        if (!checkGroups[el.dataset.label]) checkGroups[el.dataset.label] = [];
+        checkGroups[el.dataset.label].push(el.value);
+      });
+      Object.keys(checkGroups).forEach(k => extraData[k] = checkGroups[k].join('、'));
+
+      const newReg = {
+        timestamp: new Date().toLocaleString('zh-TW'),
+        eventId: ev.id,
+        eventTitle: ev.title,
+        sessionId: ses.id,
+        sessionName: ses.name,
+        sessionTimeText: formatSessionTimeRange(ses.startTime, ses.endTime),
+        name: document.getElementById('regName').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        phone: document.getElementById('regPhone').value.trim(),
+        extraData: extraData
+      };
+      submitBtn.innerText = "正在確認場次名額並送出...";
+      submitBtn.disabled = true;
+      errBox.style.display = 'none';
+      confirmedDuplicateFlag = false;
+      await sendRegistrationRequest(newReg, false, false);
+    }
+
+    async function sendRegistrationRequest(regPayload, forceDuplicate, forceOverlap = false) {
+      const errBox = document.getElementById('regErrorAlert');
+      const submitBtn = document.getElementById('regSubmitBtn');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'addRegistration',
+            idToken: currentUser.idToken,
+            payload: regPayload,
+            forceDuplicate: forceDuplicate,
+            forceOverlap: forceOverlap
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+          closeModal('duplicateConfirmModal');
+          closeModal('overlapConfirmModal');
+          sessionCounts[regPayload.sessionId] = (sessionCounts[regPayload.sessionId] || 0) + 1;
+          document.getElementById('detailModalBody').innerHTML = `
+            <div style="text-align:center; padding:24px 12px;">
+              <div class="confirmed-badge">✓ 線上報名完成</div>
+              <h2 style="font-family:var(--font-serif); color:var(--navy-primary); margin-bottom:8px;">報名成功，已為您保留名額</h2>
+              <p style="color:var(--text-secondary); margin-bottom:24px;">系統將於 1 分鐘內寄發確認信至 <strong>${escapeHTML(regPayload.email)}</strong>。</p>
+              <div style="background:var(--bg-canvas); border:1px solid var(--border-medium); border-radius:10px; padding:22px; text-align:left; max-width:480px; margin:0 auto;">
+                <h3 style="font-family:var(--font-serif); color:var(--navy-primary); margin-bottom:10px;">${escapeHTML(regPayload.eventTitle)}</h3>
+                <p><strong>報名場次：</strong>${escapeHTML(regPayload.sessionName)}</p>
+                <p><strong>參加者姓名：</strong>${escapeHTML(regPayload.name)}</p>
+                <p class="mono" style="font-size:0.78rem; color:var(--text-muted); margin-top:10px;">報名編號：${escapeHTML(result.regId)}</p>
+              </div>
+              <button class="btn btn-primary" style="margin-top:24px;" onclick="closeModal('detailModal')">返回活動總覽</button>
+            </div>
+          `;
+          renderPublicEvents();
+        } else if (result.status === 'duplicate') {
+          pendingDuplicateReg = regPayload;
+          document.getElementById('duplicateConfirmText').innerHTML = `此 <strong>Email 或行動電話</strong> 已經報名過該場次（原參加者：${escapeHTML(result.existingNames)}），請問是否確定還需再登記一個名額？`;
+          document.getElementById('duplicateConfirmModal').style.display = 'block';
+          if (submitBtn) { submitBtn.innerText = "確認送出報名資料"; submitBtn.disabled = false; }
+        } else if (result.status === 'overlap') {
+          closeModal('duplicateConfirmModal');
+          pendingOverlapReg = regPayload;
+          document.getElementById('overlapEventListBox').innerHTML = (result.overlapEvents || []).map(item => `<div>• ${escapeHTML(item)}</div>`).join('');
+          document.getElementById('overlapConfirmModal').style.display = 'block';
+          if (submitBtn) { submitBtn.innerText = "確認送出報名資料"; submitBtn.disabled = false; }
+        } else {
+          errBox.innerText = result.message || "報名失敗，請重新整理後再試。";
+          errBox.style.display = 'block';
+          if (submitBtn) { submitBtn.innerText = "確認送出報名資料"; submitBtn.disabled = false; }
+        }
+      } catch (err) {
+        errBox.innerText = "網路連線異常，請稍後再試。";
+        errBox.style.display = 'block';
+        if (submitBtn) { submitBtn.innerText = "確認送出報名資料"; submitBtn.disabled = false; }
+      }
+    }
+
+    function cancelDuplicateConfirm() { pendingDuplicateReg = null; closeModal('duplicateConfirmModal'); }
+    async function proceedDuplicateRegistration() {
+      if (!pendingDuplicateReg) return;
+      confirmedDuplicateFlag = true;
+      await sendRegistrationRequest(pendingDuplicateReg, true, false);
+    }
+    function cancelOverlapConfirm() { pendingOverlapReg = null; closeModal('overlapConfirmModal'); }
+    async function proceedOverlapRegistration() {
+      if (!pendingOverlapReg) return;
+      await sendRegistrationRequest(pendingOverlapReg, confirmedDuplicateFlag, true);
+    }
+
+    // ==========================================
+    // 查詢 / 取消我的報名（需 Google 登入，自動查詢該帳號紀錄）
+    // ==========================================
+    function openMyRegModal() {
+      const container = document.getElementById('myRegModalContent');
+      document.getElementById('myRegModal').style.display = 'block';
+
+      if (!currentUser.idToken) {
+        container.innerHTML = `
+          <div class="login-gate-box">
+            <h3 style="font-family:var(--font-serif); color:var(--navy-primary); margin-bottom:8px;">請先登入 Google 帳號以查詢報名紀錄</h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:18px;">
+              登入後系統將自動核對您的 Google 帳號，列出您所有已報名的活動並提供線上取消功能。
+            </p>
+            <div id="g_id_signin_myreg" style="display:inline-block;"></div>
+          </div>
+        `;
+        renderModalGoogleButton('g_id_signin_myreg');
+        return;
+      }
+
+      container.innerHTML = `
+        <div style="background:var(--bg-canvas); padding:12px 16px; border-radius:8px; margin-bottom:16px; font-size:0.9rem;">
+          目前登入帳號：<strong>${escapeHTML(currentUser.email)}</strong>
+        </div>
+        <div id="myRegResultArea" style="text-align:center; padding:24px; color:var(--text-secondary);">正在載入您的報名紀錄...</div>
+      `;
+      fetchMyRegistrationsByGoogle();
+    }
+
+    async function fetchMyRegistrationsByGoogle() {
+      const resultArea = document.getElementById('myRegResultArea');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'queryMyRegistrations',
+            idToken: currentUser.idToken,
+            email: currentUser.email
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          const list = data.registrations || [];
+          if (list.length === 0) {
+            resultArea.innerHTML = `<div style="padding:20px; border:1px dashed var(--border-medium); border-radius:8px;">此 Google 帳號目前尚無任何報名紀錄。</div>`;
+          } else {
+            resultArea.style.textAlign = 'left';
+            resultArea.innerHTML = `
+              <div class="section-heading" style="margin-bottom:14px;">已查詢到 ${list.length} 筆已報名活動</div>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                ${list.map(r => {
+                  const ev = events.find(x => x.id === r.eventId);
+                  const isExpired = ev && ev.regEnd && (new Date() > new Date(ev.regEnd));
+                  return `
+                    <div class="my-booking-card">
+                      <div>
+                        <div class="mono" style="font-size:0.75rem; color:var(--terracotta-accent); font-weight:700;">編號：${escapeHTML(r.regId)}</div>
+                        <h4 style="font-family:var(--font-serif); color:var(--navy-primary); margin:4px 0;">${escapeHTML(r.eventTitle)}</h4>
+                        <p style="font-size:0.88rem;"><strong>報名場次：</strong>${escapeHTML(r.sessionName)}</p>
+                        <p style="font-size:0.86rem; color:var(--text-secondary);"><strong>參加者：</strong>${escapeHTML(r.name)}（${escapeHTML(r.email)}）</p>
+                      </div>
+                      <div>
+                        ${isExpired
+                          ? `<span class="status-badge status-closed">已過取消期限</span>`
+                          : `<button type="button" class="btn btn-accent btn-sm" onclick="triggerCancelReg('${escapeHTML(r.regId)}', '${escapeHTML(r.sessionId)}', this)">取消此場次報名</button>`
+                        }
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+        }
+      } catch (err) {
+        resultArea.innerText = '連線異常，無法取得紀錄。';
+      }
+    }
+
+    async function triggerCancelReg(regId, sessionId, btnEl) {
+      if (btnEl.dataset.confirmed !== 'true') {
+        btnEl.dataset.confirmed = 'true';
+        btnEl.innerText = '請再點一次確認取消';
+        return;
+      }
+      btnEl.innerText = '取消中...';
+      btnEl.disabled = true;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'cancelRegistration',
+            idToken: currentUser.idToken,
+            regId: regId
+          })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+          showToast('已成功取消報名，名額已自動釋出。');
+          if (sessionCounts[sessionId] && sessionCounts[sessionId] > 0) sessionCounts[sessionId]--;
+          renderPublicEvents();
+          fetchMyRegistrationsByGoogle();
+        } else {
+          showToast(result.message || '取消失敗。');
+          btnEl.innerText = '取消此場次報名';
+          btnEl.disabled = false;
+        }
+      } catch (err) {
+        showToast('連線異常，取消失敗。');
+      }
+    }
+
+    // ==========================================
+    // 幹部管理後台（僅授權幹部帳號驗證通過後載入）
+    // ==========================================
+    async function enterAdminPanel() {
+      if (!currentUser.idToken || !currentUser.isAdmin) {
+        showToast("權限不足：僅授權幹部帳號可進入後台。");
+        return;
+      }
+      showToast("正在載入後台管理資料...");
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'getAdminData', idToken: currentUser.idToken })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+          adminRegistrations = result.registrations || [];
+          if (Array.isArray(result.events)) events = result.events;
+          isAdminPanelOpen = true;
+          document.getElementById('adminWelcomeText').innerText = `目前登入幹部：${currentUser.email}（已啟用個資隔離保護與寄信排程）`;
+          document.getElementById('publicView').style.display = 'none';
+          document.getElementById('publicFilterBar').style.display = 'none';
+          document.getElementById('adminPanel').style.display = 'block';
+          renderAdminTable();
+        } else {
+          showToast("後端權限驗證未通過，請確認 Admins 工作表設定。");
+        }
+      } catch (err) {
+        showToast("載入後台失敗，請檢查網路連線。");
+      }
+    }
+
+    function exitAdminPanel() {
+      isAdminPanelOpen = false;
+      adminRegistrations = [];
+      document.getElementById('publicView').style.display = 'block';
+      document.getElementById('publicFilterBar').style.display = 'flex';
+      document.getElementById('adminPanel').style.display = 'none';
+      initApp();
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('adminEventTable');
+      if (events.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px;">尚無活動資料，請點擊右上方「＋ 新增活動」。</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = events.map(ev => {
+        const evRegs = adminRegistrations.filter(r => r.eventId === ev.id);
+        let sessionSummary = ev.needReg
+          ? `<ul class="styled-list">${(ev.sessions || []).map(s => {
+              const cnt = evRegs.filter(r => r.sessionId === s.id).length;
+              return `<li>${escapeHTML(s.name)}：<strong>${cnt}/${Number(s.capacity)}</strong>人</li>`;
+            }).join('')}</ul>`
+          : '免報名活動';
+        let preMailStatusHtml = '未啟用';
+        const pm = ev.preEventMail;
+        if (ev.needReg && pm && pm.enabled) {
+          preMailStatusHtml = pm.sentAt ? `已排入寄發 (${escapeHTML(pm.sentAt)})` : (pm.mode === 'schedule' ? `預約：${escapeHTML(pm.sendTime)}` : '待手動發信');
+        }
+        const safeId = escapeHTML(ev.id);
+        return `
+          <tr>
+            <td><strong>${escapeHTML(ev.title)}</strong></td>
+            <td>${escapeHTML(ev.category)}</td>
+            <td class="mono" style="font-size:0.78rem;">${ev.regStart || '不限'}<br>~ ${ev.regEnd || '不限'}</td>
+            <td>${sessionSummary}</td>
+            <td>${preMailStatusHtml}</td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button class="btn btn-primary btn-sm" onclick="openEventEditor('${safeId}')">編輯</button>
+                ${(ev.needReg && pm && pm.enabled) ? `<button class="btn btn-warning btn-sm" onclick="askSendPreMail('${safeId}')">寄發行前信 (${evRegs.length})</button>` : ''}
+                ${ev.needReg ? `<button class="btn btn-success btn-sm" onclick="exportSingleExcel('${safeId}')">匯出 Excel (${evRegs.length})</button>` : ''}
+                <button class="btn btn-accent btn-sm" onclick="askDeleteEvent('${safeId}')">刪除</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleSessionSectionVisibility() {
+      const needReg = document.getElementById('evNeedReg').value === 'true';
+      document.getElementById('sessionEditorWrapper').style.display = needReg ? 'block' : 'none';
+      document.getElementById('fieldEditorWrapper').style.display = needReg ? 'block' : 'none';
+      document.getElementById('preMailEditorWrapper').style.display = needReg ? 'block' : 'none';
+    }
+    function togglePreMailFields() {
+      document.getElementById('preMailDetailFields').style.display = (document.getElementById('evPreMailEnabled').value === 'true') ? 'block' : 'none';
+    }
+    function togglePreMailScheduleInput() {
+      document.getElementById('preMailScheduleBox').style.display = (document.getElementById('evPreMailMode').value === 'schedule') ? 'block' : 'none';
+    }
+    function insertPreMailVar(varText) {
+      const textarea = document.getElementById('evPreMailBody');
+      const start = textarea.selectionStart;
+      textarea.value = textarea.value.substring(0, start) + varText + textarea.value.substring(textarea.selectionEnd);
+      textarea.focus();
+    }
+
+    function openEventEditor(eventId = null) {
+      document.getElementById('eventForm').reset();
+      document.getElementById('sessionContainer').innerHTML = '';
+      document.getElementById('fieldContainer').innerHTML = '';
+      document.getElementById('editorErrorAlert').style.display = 'none';
+      if (eventId) {
+        const ev = events.find(e => e.id === eventId);
+        document.getElementById('editEventId').value = ev.id;
+        document.getElementById('evTitle').value = ev.title;
+        document.getElementById('evCategory').value = ev.category;
+        document.getElementById('evRegStart').value = ev.regStart || '';
+        document.getElementById('evRegEnd').value = ev.regEnd || '';
+        document.getElementById('evPoster').value = ev.poster || '';
+        document.getElementById('evGallery').value = (ev.gallery || []).join(', ');
+        document.getElementById('evLocation').value = ev.location || '';
+        document.getElementById('evTags').value = ev.tags || '';
+        document.getElementById('evSummary').value = ev.summary || '';
+        document.getElementById('evIntro').value = ev.intro || '';
+        document.getElementById('evNotice').value = ev.notice || '';
+        document.getElementById('evNeedReg').value = String(ev.needReg);
+        (ev.sessions || []).forEach(s => addSessionRow(s.name, s.capacity, s.id, s.startTime || '', s.endTime || ''));
+        (ev.customFields || []).forEach(f => addFieldRow(f.label, f.type, f.options, f.required));
+        const pm = ev.preEventMail || {};
+        document.getElementById('evPreMailEnabled').value = pm.enabled ? 'true' : 'false';
+        document.getElementById('evPreMailSubject').value = pm.subject || '';
+        document.getElementById('evPreMailBody').value = pm.body || '';
+        document.getElementById('evPreMailImages').value = (pm.images || []).join(', ');
+        document.getElementById('evPreMailMode').value = pm.mode || 'schedule';
+        document.getElementById('evPreMailSendTime').value = pm.sendTime || '';
+      } else {
+        document.getElementById('editEventId').value = '';
+        addSessionRow('第一場次', 50);
+      }
+      toggleSessionSectionVisibility();
+      togglePreMailFields();
+      togglePreMailScheduleInput();
+      document.getElementById('editorModal').style.display = 'block';
+    }
+
+    let pendingDeleteSessionRow = null;
+    function addSessionRow(name = '', capacity = 50, id = '', startTime = '', endTime = '') {
+      const sesId = id || 's_' + Date.now() + '_' + Math.floor(Math.random()*10000);
+      const div = document.createElement('div');
+      div.className = 'dynamic-row session-row';
+      div.style.flexWrap = 'wrap';
+      div.innerHTML = `
+        <input type="hidden" class="ses-id" value="${escapeHTML(sesId)}">
+        <input type="text" class="form-control ses-name" placeholder="場次名稱" value="${escapeHTML(name)}" required style="flex:2;">
+        <input type="number" class="form-control ses-cap" placeholder="人數上限" value="${Number(capacity)}" min="1" required style="flex:1;">
+        <div style="display:flex; align-items:center; gap:6px; width:100%; margin-top:4px;">
+          <input type="datetime-local" class="form-control ses-start" value="${escapeHTML(startTime)}" style="flex:1;">
+          <span>～</span>
+          <input type="datetime-local" class="form-control ses-end" value="${escapeHTML(endTime)}" style="flex:1;">
+          <button type="button" class="btn btn-accent btn-sm" onclick="askRemoveSessionRow(this)">&times;</button>
+        </div>
+      `;
+      document.getElementById('sessionContainer').appendChild(div);
+    }
+
+    function askRemoveSessionRow(btnEl) {
+      pendingDeleteSessionRow = btnEl.closest('.session-row');
+      document.getElementById('confirmDeleteSessionText').innerText = "確定要移除此場次嗎？";
+      document.getElementById('confirmDeleteSessionModal').style.display = 'block';
+    }
+    document.getElementById('confirmDeleteSessionBtn').onclick = function() {
+      if (pendingDeleteSessionRow) pendingDeleteSessionRow.remove();
+      closeModal('confirmDeleteSessionModal');
+    };
+
+    function addFieldRow(label = '', type = 'text', options = '', required = true) {
+      const div = document.createElement('div');
+      div.className = 'dynamic-row field-row';
+      div.innerHTML = `
+        <input type="text" class="form-control fld-label" placeholder="欄位標題" value="${escapeHTML(label)}" required style="flex:1.5;">
+        <select class="form-control fld-type" style="flex:1;">
+          <option value="text" ${type==='text'?'selected':''}>簡答文字</option>
+          <option value="select" ${type==='select'?'selected':''}>下拉選單</option>
+          <option value="radio" ${type==='radio'?'selected':''}>單選按鈕</option>
+          <option value="checkbox" ${type==='checkbox'?'selected':''}>多選核取方塊</option>
+        </select>
+        <input type="text" class="form-control fld-opts" placeholder="選項（逗號分隔）" value="${escapeHTML(options)}" style="flex:1.5;">
+        <label style="margin:0; font-size:0.8rem;"><input type="checkbox" class="fld-req" ${required?'checked':''}> 必填</label>
+        <button type="button" class="btn btn-accent btn-sm" onclick="this.parentElement.remove()">&times;</button>
+      `;
+      document.getElementById('fieldContainer').appendChild(div);
+    }
+
+    async function saveEventData(e) {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveEventBtn');
+      const needReg = document.getElementById('evNeedReg').value === 'true';
+      const id = document.getElementById('editEventId').value || ('ev_' + Date.now());
+      const sessions = [];
+      const customFields = [];
+      if (needReg) {
+        document.querySelectorAll('.session-row').forEach(row => {
+          sessions.push({
+            id: row.querySelector('.ses-id').value,
+            name: row.querySelector('.ses-name').value.trim(),
+            capacity: Number(row.querySelector('.ses-cap').value),
+            startTime: row.querySelector('.ses-start').value,
+            endTime: row.querySelector('.ses-end').value
+          });
+        });
+        document.querySelectorAll('.field-row').forEach(row => {
+          customFields.push({
+            label: row.querySelector('.fld-label').value.trim(),
+            type: row.querySelector('.fld-type').value,
+            options: row.querySelector('.fld-opts').value.trim(),
+            required: row.querySelector('.fld-req').checked
+          });
+        });
+      }
+      const pmEnabled = document.getElementById('evPreMailEnabled').value === 'true';
+      const preEventMail = pmEnabled ? {
+        enabled: true,
+        subject: document.getElementById('evPreMailSubject').value.trim(),
+        body: document.getElementById('evPreMailBody').value.trim(),
+        images: document.getElementById('evPreMailImages').value.split(',').map(u => u.trim()).filter(Boolean),
+        mode: document.getElementById('evPreMailMode').value,
+        sendTime: document.getElementById('evPreMailSendTime').value
+      } : { enabled: false };
+
+      const eventObj = {
+        id,
+        title: document.getElementById('evTitle').value.trim(),
+        category: document.getElementById('evCategory').value,
+        regStart: document.getElementById('evRegStart').value,
+        regEnd: document.getElementById('evRegEnd').value,
+        poster: document.getElementById('evPoster').value.trim(),
+        gallery: document.getElementById('evGallery').value.split(',').map(u => u.trim()).filter(Boolean),
+        location: document.getElementById('evLocation').value.trim(),
+        tags: document.getElementById('evTags').value.trim(),
+        summary: document.getElementById('evSummary').value.trim(),
+        intro: document.getElementById('evIntro').value.trim(),
+        notice: document.getElementById('evNotice').value.trim(),
+        needReg, sessions, customFields, preEventMail
+      };
+
+      saveBtn.innerText = '同步至雲端中...';
+      saveBtn.disabled = true;
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'upsertEvent', idToken: currentUser.idToken, payload: eventObj })
+        });
+        const result = await res.json();
+        if (result.status === 'ok') {
+          events = result.events;
+          closeModal('editorModal');
+          renderAdminTable();
+          showToast('活動已成功儲存！');
+        } else {
+          showToast('儲存失敗：權限不足或連線異常。');
+        }
+      } finally {
+        saveBtn.innerText = '儲存活動設定';
+        saveBtn.disabled = false;
+      }
+    }
+
+    function askSendPreMail(eventId) {
+      const ev = events.find(e => e.id === eventId);
+      const evRegs = adminRegistrations.filter(r => r.eventId === ev.id);
+      document.getElementById('confirmPreMailText').innerText = `確定要立即為「${ev.title}」共 ${evRegs.length} 位報名者寄發行前通知信嗎？`;
+      document.getElementById('confirmPreMailModal').style.display = 'block';
+      document.getElementById('confirmPreMailBtn').onclick = async function() {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'triggerPreEventMail', idToken: currentUser.idToken, eventId: eventId })
+        });
+        const result = await res.json();
+        closeModal('confirmPreMailModal');
+        if (result.status === 'ok') showToast(`已成功排入 ${result.enqueuedCount} 封行前通知信！`);
+      };
+    }
+
+    function askDeleteEvent(id) {
+      document.getElementById('confirmDeleteModal').style.display = 'block';
+      document.getElementById('confirmDeleteBtn').onclick = async function() {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'deleteEvent', idToken: currentUser.idToken, eventId: id })
+        });
+        const result = await res.json();
+        closeModal('confirmDeleteModal');
+        if (result.status === 'ok') {
+          events = result.events;
+          renderAdminTable();
+          showToast('活動已刪除。');
+        }
+      };
+    }
+
+    function exportSingleExcel(eventId) {
+      const ev = events.find(e => e.id === eventId);
+      const list = adminRegistrations.filter(r => r.eventId === eventId);
+      if (list.length === 0) return showToast('目前尚無報名資料可匯出。');
+      const rows = list.map(r => ({
+        '報名編號': r.regId, '報名時間': r.timestamp, '活動名稱': r.eventTitle,
+        '報名場次': r.sessionName, '姓名': r.name, '電子郵件': r.email,
+        '行動電話': r.phone, '登入Google帳號': r.googleAccount || '', ...(r.extraData || {})
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "報名名單");
+      XLSX.writeFile(wb, `${ev.title}_報名名單.xlsx`);
+    }
+
+    function exportAllExcel() {
+      if (adminRegistrations.length === 0) return showToast('目前尚無報名資料。');
+      const rows = adminRegistrations.map(r => ({
+        '報名編號': r.regId, '報名時間': r.timestamp, '活動名稱': r.eventTitle,
+        '報名場次': r.sessionName, '姓名': r.name, '電子郵件': r.email,
+        '行動電話': r.phone, '登入Google帳號': r.googleAccount || '',
+        '其他調查欄位': Object.entries(r.extraData || {}).map(([k, v]) => `${k}: ${v}`).join(' | ')
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "總報名名單");
+      XLSX.writeFile(wb, `成大單車節_全活動報名總表.xlsx`);
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+    function showToast(msg) {
+      const t = document.getElementById('toastMsg');
+      t.innerText = msg; t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3500);
+    }
+  </script>
+</body>
+</html>
